@@ -8,6 +8,7 @@ export const siteConfig = {
     { label: 'Projects', href: '/project' },
     { label: 'About', href: '/about' },
     { label: 'Experience', href: '/experience' },
+    { label: 'Explore', href: '/explore' },
     { label: 'Contact', href: '/contact' },
   ],
   social: {

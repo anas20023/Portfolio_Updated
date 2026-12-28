@@ -15,7 +15,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { ThemeSwitcher } from '@/components/layout/ThemeSwitcher';
-import { useEffect, useState } from 'react';
+
 
 const navItems = [
   { name: 'Overview', href: '/admin', icon: LayoutDashboard },
@@ -29,18 +29,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname();
   const router = useRouter();
   const { data: session, isPending } = useSession();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
   // Allow login page without auth wrapper
   if (pathname === '/admin/login') {
     return <>{children}</>;
   }
 
-  if (!mounted || isPending) {
+  if (isPending) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background text-foreground">
         <div className="flex flex-col items-center gap-3">
@@ -51,7 +45,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     );
   }
 
-  if (!session) {
+  if (!session || session.user.role !== 'admin') {
     redirect('/admin/login');
   }
 

@@ -1,41 +1,27 @@
 import { loadEnvConfig } from '@next/env';
 
-// Load environment variables (.env.local, .env) before importing auth
-loadEnvConfig(process.cwd());
+loadEnvConfig(process.cwd(), true);
 
 async function seedAdmin() {
-  const { auth } = await import('../lib/auth');
-
-  const email = process.env.ADMIN_EMAIL || 'admin@example.com';
-  const password = process.env.ADMIN_PASSWORD || 'Admin123456!';
-  const name = process.env.ADMIN_NAME || 'Portfolio Admin';
-
-  console.log(`[Better Auth] Seeding admin account: ${email}...`);
-
-  try {
-    const res = await auth.api.signUpEmail({
-      body: {
-        email,
-        password,
-        name,
-      },
-    });
-
-    if (res) {
-      console.log(`✅ Admin account created successfully! You can now log in at /admin/login.`);
-    }
-  } catch (err: any) {
-    if (
-      err.message?.includes('already exists') ||
-      err.message?.includes('USER_ALREADY_EXISTS') ||
-      err.status === 400
-    ) {
-      console.log(`ℹ️ Admin user (${email}) already exists.`);
-    } else {
-      console.error(`❌ Failed to create admin:`, err.message || err);
-    }
+  const { auth, authConfigured, authDb } = await import('../lib/auth');
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
+  if (!authConfigured || !email || !password || password.length < 14) {
+    throw new Error('Set BETTER_AUTH_SECRET (32+ characters), ADMIN_EMAIL and ADMIN_PASSWORD (14+ characters).');
   }
-  process.exit(0);
+  const existing = await authDb.collection('user').findOne({ email }, { projection: { role: 1 } });
+  if (existing) {
+    if (existing.role !== 'admin') throw new Error('This address already has a non-admin account. Review it manually.');
+    console.log('Admin already exists. No account changed.');
+    return;
+  }
+  await auth.api.createUser({
+    body: { email, password, name: process.env.ADMIN_NAME || 'Portfolio Admin', role: 'admin' },
+  });
+  console.log('Admin created. Remove ADMIN_PASSWORD from the environment.');
 }
 
-seedAdmin();
+seedAdmin().then(() => process.exit(0)).catch(error => {
+  console.error('Admin setup failed.', error instanceof Error ? error.message : 'Review configuration.');
+  process.exit(1);
+});

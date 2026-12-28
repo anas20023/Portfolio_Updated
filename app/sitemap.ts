@@ -1,3 +1,5 @@
+import { tools } from '@/lib/tools';
+import { published } from '@/data/articles';
 import type { MetadataRoute } from 'next';
 import { siteConfig } from '@/lib/constants';
 import { getAllProjects } from '@/lib/get-projects';
@@ -25,6 +27,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly' as const,
       priority: 0.8,
     })),
+    ...tools.map(tool=>({url:baseUrl+tool.href})),
+    ...published.map(a=>({url:baseUrl+'/blog/'+a.slug,lastModified:a.date})),
     ...projectRoutes,
   ];
 }

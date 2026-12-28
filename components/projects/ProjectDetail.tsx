@@ -1,5 +1,7 @@
 'use client';
 
+import { Flow } from './Flow';
+import { studies } from '@/data/flows';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
@@ -30,6 +32,7 @@ export function ProjectDetail({
   project: Project;
   related: Project[];
 }) {
+  const study = studies[project.slug];
   return (
     <article className="pt-3">
       {/* Hero */}
@@ -160,6 +163,15 @@ export function ProjectDetail({
           </Reveal>
         </div>
       </section>
+
+      {study && <section className="wrap border-t border-border py-10">
+        <h2 className="text-2xl font-semibold tracking-tight">System walkthrough</h2>
+        <p className="mt-4">{study.problem}</p>
+        <p className="mt-2 text-muted">{study.decision}</p>
+        <Flow steps={study.steps}/>
+        <h3 className="font-semibold">Engineering considerations</h3>
+        <p className="mt-2 text-muted">{study.consideration}</p>
+      </section>}
 
       {/* Technologies */}
       {project.techStack.length > 0 && (<section className="py-16">

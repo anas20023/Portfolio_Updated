@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { stripMarkdown } from '@/lib/markdown';
 import { Markdown } from '@/components/shared/Markdown';
 import { Icon, TechBadge } from '@/components/shared/Icon';
@@ -60,7 +61,7 @@ export function About({ profile, skills, services }: { profile: Profile; skills:
         </div>
       </div>
       {skills.length > 0 && <section className="chapter">
-        <h2>Skills</h2>
+        <div><h2>Skills</h2><Link href="/skills" className="mt-3 inline-block text-sm underline underline-offset-4">Explore skill connections</Link></div>
         <div className="space-y-5">
           {skills.map(({category, icon, items}) => (
             <div key={category}>

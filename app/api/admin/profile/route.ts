@@ -1,20 +1,16 @@
+import { profileSchema } from '@/lib/validation';
+import { checkAdmin } from '@/lib/owner';
 import { NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
 import { ProfileModel } from '@/models/Profile';
 import { profile as staticProfile } from '@/data/profile';
-import { auth } from '@/lib/auth';
-import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 
-async function checkAdmin() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-  return session;
-}
+
 
 export async function GET() {
   try {
+    if (!await checkAdmin()) return new Response(null,{status:401});
     await connectDB();
     let doc = await ProfileModel.findOne({}).lean();
     if (!doc) {
@@ -34,14 +30,15 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const data = await req.json();
-    for (const key of ['_id', '__v', 'createdAt', 'updatedAt']) delete data[key];
+    const parsed = profileSchema.safeParse(await req.json());
+    if (!parsed.success) return NextResponse.json({error:"Invalid profile fields"},{status:400});
+    const data=parsed.data;
     await connectDB();
 
     const updated = await ProfileModel.findOneAndUpdate(
       {},
       { $set: data },
-      { new: true, upsert: true }
+      { returnDocument: 'after', upsert: true }
     );
 
     revalidatePath('/', 'layout');

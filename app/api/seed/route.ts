@@ -1,3 +1,4 @@
+import { checkAdmin } from '@/lib/owner';
 import { NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
 import { ProjectModel } from '@/models/Project';
@@ -11,6 +12,7 @@ export async function POST() {
   try {
     await connectDB();
 
+    if (!await checkAdmin()) return new Response(null,{status:401});
     // 1. Seed Projects
     const projectCount = await ProjectModel.countDocuments();
     if (projectCount === 0) {
@@ -42,10 +44,8 @@ export async function POST() {
     });
   } catch (error: any) {
     console.error('Seed error:', error);
-    return NextResponse.json({ error: error.message || 'Seed failed' }, { status: 500 });
+    return NextResponse.json({ error: 'Seed failed' }, { status: 500 });
   }
 }
 
-export async function GET() {
-  return POST();
-}
+

@@ -51,7 +51,7 @@ export default function LeadsCrmPage() {
   const [updating, setUpdating] = useState<string | null>(null);
 
   const fetchLeads = async () => {
-    setLoading(true);
+
     try {
       const res = await fetch('/api/admin/leads');
       const data = await res.json();
@@ -64,7 +64,8 @@ export default function LeadsCrmPage() {
   };
 
   useEffect(() => {
-    fetchLeads();
+    const timer = setTimeout(fetchLeads, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const handleUpdateStatus = async (id: string, status: string) => {

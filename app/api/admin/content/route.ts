@@ -1,8 +1,7 @@
+import { checkAdmin } from '@/lib/owner';
 import { NextResponse } from 'next/server';
-import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { auth } from '@/lib/auth';
 import { connectDB } from '@/lib/db';
 import { readSiteContent, type SiteContentData } from '@/lib/get-content';
 import { SiteContentModel } from '@/models/SiteContent';
@@ -22,6 +21,7 @@ const schemas = {
 
 export async function GET() {
   try {
+    if (!await checkAdmin()) return new Response(null,{status:401});
     return NextResponse.json({ success: true, content: await readSiteContent() });
   } catch (error) {
     console.error('Error fetching content:', error);
@@ -31,7 +31,7 @@ export async function GET() {
 
 export async function PUT(req: Request) {
   try {
-    const session = await auth.api.getSession({ headers: await headers() });
+    const session = await checkAdmin();
     if (!session) {
       return NextResponse.json({ error: 'Sign in again to save your changes.' }, { status: 401 });
     }

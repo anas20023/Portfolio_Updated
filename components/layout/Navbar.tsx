@@ -1,12 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Search, Menu, X, FileDown } from 'lucide-react';
+import { ArrowUpRight, Search, Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ThemeSwitcher } from './ThemeSwitcher';
+import { useTheme } from 'next-themes';
+import { tools } from '@/lib/tools';
 import { siteConfig } from '@/lib/constants';
 import { Markdown } from '@/components/shared/Markdown';
 import { stripMarkdown } from '@/lib/markdown';
@@ -17,8 +19,24 @@ export function Navbar({ name, resumeUrl }: { name: string; resumeUrl: string })
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const firstMatch = useRef<HTMLAnchorElement>(null);
-  const matches = pages.filter(page => page.label.toLowerCase().includes(query.trim().toLowerCase()));
+  const {setTheme}=useTheme();
+  const [entries,setEntries]=useState<{label:string;href:string;keywords:string}[]>([]);
+  const [index,setIndex]=useState(0);
+  const [failed,setFailed]=useState(false);
+  useEffect(()=>{
+    if(!open || entries.length) return;
+    const controller=new AbortController();
+    fetch('/api/search',{signal:controller.signal}).then(async res=>{
+      if(!res.ok) throw new Error();
+      setEntries(await res.json());
+      setFailed(false);
+    }).catch(()=>{if(!controller.signal.aborted)setFailed(true)});
+    return ()=>controller.abort();
+  },[open,entries.length]);
+  const matches: {label:string;href:string;keywords?:string}[] = [
+    ...pages,...tools,{label:'Download resume',href:resumeUrl,keywords:'CV résumé'},
+    ...['light','dark','system'].map(mode=>({label:'Theme · '+mode,href:'theme:'+mode})),...entries,
+  ].filter(item=>(item.label+' '+('keywords' in item?item.keywords:'')).toLowerCase().includes(query.trim().toLowerCase()));
   const active = (href: string) => path === href || path.startsWith(href + '/');
 
   useEffect(() => {
@@ -26,7 +44,7 @@ export function Navbar({ name, resumeUrl }: { name: string; resumeUrl: string })
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         setOpen(value => !value);
-        setQuery('');
+        setQuery(''); setIndex(0);
       }
     }
     window.addEventListener('keydown', shortcut);
@@ -52,7 +70,7 @@ export function Navbar({ name, resumeUrl }: { name: string; resumeUrl: string })
           ))}
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <Dialog.Root open={open} onOpenChange={value => { setOpen(value); setQuery(''); }}>
+          <Dialog.Root open={open} onOpenChange={value => { setOpen(value); setQuery(''); setIndex(0); }}>
             <Dialog.Trigger className="control text-muted" aria-label="Open navigation">
               <Menu size={18} className="md:hidden" />
               <Search size={15} className="hidden md:block" />
@@ -65,21 +83,33 @@ export function Navbar({ name, resumeUrl }: { name: string; resumeUrl: string })
                 <Dialog.Title className="sr-only">Navigate portfolio</Dialog.Title>
                 <div className="mb-1 flex items-center gap-3 border-b border-border px-2 pb-2">
                   <Search size={17} />
-                  <input type="search" aria-label="Search pages" placeholder="Search pages..." className="min-w-0 flex-1 py-2"
-                    value={query} onChange={event => setQuery(event.target.value)}
+                  <input type="search" aria-label="Search pages and actions" role="combobox" aria-expanded="true" aria-controls="commands" aria-activedescendant={matches[index] ? "command-"+index : undefined} placeholder="Search projects, writing and actions" className="min-w-0 flex-1 py-2"
+                    value={query} onChange={event => {setQuery(event.target.value);setIndex(0)}}
                     onKeyDown={event => {
-                      if (event.key === 'Enter') firstMatch.current?.click();
+                      if (!matches.length) return;
+                      if (event.key === 'Enter') document.getElementById('command-'+index)?.click();
+                      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                        event.preventDefault();
+                        const next=(index+(event.key==='ArrowDown'?1:-1)+matches.length)%matches.length;
+                        setIndex(next);
+                        document.getElementById('command-'+next)?.scrollIntoView({block:'nearest'});
+                      }
                     }} />
                   <Dialog.Close aria-label="Close navigation" className="control"><X size={16}/></Dialog.Close>
                 </div>
-                {matches.map(({href, label}, index) => (
-                  <Link key={href} ref={index === 0 ? firstMatch : undefined} href={href} onClick={() => setOpen(false)}
-                    className="flex items-center justify-between rounded-md p-3 text-sm hover:bg-default focus:bg-default">
-                    {label}<ArrowUpRight size={15} />
-                  </Link>
-                ))}
-                {!matches.length && <p className="p-4 text-sm text-muted">No matching pages.</p>}
-                {!query && <a className="flex items-center gap-2 border-t border-border p-3 text-sm" href={resumeUrl} download onClick={() => setOpen(false)}><FileDown size={16}/>Download resume</a>}
+                <div id="commands" role="listbox" aria-label="Commands" className="max-h-[56svh] overflow-y-auto">
+                  {matches.map(({href,label},i)=>{
+                    const props={
+                      role:'option', 'aria-selected':i===index,id:'command-'+i,
+                      className:'flex w-full items-center justify-between rounded-md p-3 text-left text-sm hover:bg-default aria-selected:bg-default',
+                    };
+                    return href.startsWith('theme:')
+                      ? <button key={href} {...props} onClick={()=>{setTheme(href.slice(6));setOpen(false)}}>{label}</button>
+                      : <Link key={href} {...props} prefetch={false} href={href} download={href===resumeUrl||undefined} onClick={()=>setOpen(false)}>{label}<ArrowUpRight size={15}/></Link>
+                  })}
+                </div>
+                {!matches.length && <p role="status" className="p-4 text-sm text-muted">No matches. Try a project name or topic.</p>}
+                {failed && <p role="status">Search index unavailable. Navigation still works.</p>}
               </Dialog.Popup>
             </Dialog.Portal>
           </Dialog.Root>

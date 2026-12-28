@@ -1,15 +1,10 @@
+import { leadPatch } from '@/lib/validation';
+import { checkAdmin } from '@/lib/owner';
 import { NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
 import { Lead } from '@/models/Lead';
-import { auth } from '@/lib/auth';
-import { headers } from 'next/headers';
 
-async function checkAdmin() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-  return session;
-}
+
 
 export async function GET() {
   try {
@@ -34,7 +29,9 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { id, status, priority, note } = await req.json();
+    const parsed=leadPatch.safeParse(await req.json());
+    if (!parsed.success) return new Response(null,{status:400});
+    const {id,status,priority,note}=parsed.data;
     if (!id) {
       return NextResponse.json({ error: 'Lead ID is required' }, { status: 400 });
     }
@@ -53,10 +50,10 @@ export async function PATCH(req: Request) {
           ...update,
           $push: { notes: { text: note.trim(), createdAt: new Date() } },
         },
-        { new: true }
+        { returnDocument: 'after' }
       );
     } else {
-      lead = await Lead.findByIdAndUpdate(id, update, { new: true });
+      lead = await Lead.findByIdAndUpdate(id, update, { returnDocument: 'after' });
     }
 
     return NextResponse.json({ success: true, lead });

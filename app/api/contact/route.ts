@@ -5,37 +5,15 @@ import { Lead } from '@/models/Lead';
 import { sendLeadNotification } from '@/lib/mail';
 import { cookies } from 'next/headers';
 
-const contactSchema = z.object({
-  name: z.string().min(2, 'Name is required'),
-  email: z.string().email('Valid email is required'),
-  subject: z.string().min(3, 'Subject is required'),
-  message: z.string().min(10, 'Message must be at least 10 characters'),
-});
+import { contactSchema } from '@/lib/validation';
+import { allowRequest, makeBudget } from '@/lib/rate-limit';
 
-// In-memory rate limiting map: email -> timestamps[]
-const rateLimitMap = new Map<string, number[]>();
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
-const MAX_REQUESTS_PER_WINDOW = 2; // Max 2 emails per 10 mins
-
-function isRateLimited(email: string): boolean {
-  const now = Date.now();
-  const normalizedEmail = email.toLowerCase().trim();
-  const timestamps = rateLimitMap.get(normalizedEmail) || [];
-
-  // Filter timestamps within current window
-  const recent = timestamps.filter((time) => now - time < RATE_LIMIT_WINDOW_MS);
-
-  if (recent.length >= MAX_REQUESTS_PER_WINDOW) {
-    return true;
-  }
-
-  recent.push(now);
-  rateLimitMap.set(normalizedEmail, recent);
-  return false;
-}
+const emailBudget = makeBudget();
 
 export async function POST(req: Request) {
   try {
+    if (!allowRequest(req, 'contact', 10)) return Response.json({message:'Try again later.'},{status:429});
+    if (Number(req.headers.get('content-length')) > 32000) return new Response(null,{status:413});
     const cookieStore = await cookies();
 
     // 1. Check Browser Anti-Spam Cookie
@@ -55,11 +33,11 @@ export async function POST(req: Request) {
       }
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
     const validatedData = contactSchema.parse(body);
 
     // 2. Email Rate Limiting
-    if (isRateLimited(validatedData.email)) {
+    if (!emailBudget(validatedData.email.toLowerCase(), 2, 600000)) {
       return NextResponse.json(
         {
           success: false,
@@ -88,7 +66,7 @@ export async function POST(req: Request) {
     }
 
     // 4. Save to CRM Lead Collection
-    const newLead = await Lead.create({
+    await Lead.create({
       name: validatedData.name,
       email: validatedData.email.toLowerCase().trim(),
       subject: validatedData.subject,
@@ -111,7 +89,7 @@ export async function POST(req: Request) {
       {
         success: true,
         message: 'Your message has been received! I will get back to you shortly.',
-        leadId: newLead._id,
+
       },
       { status: 201 }
     );

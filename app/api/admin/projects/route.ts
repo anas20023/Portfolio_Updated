@@ -1,19 +1,15 @@
+import { projectSchema, idSchema } from '@/lib/validation';
+import { checkAdmin } from '@/lib/owner';
 import { NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
 import { ProjectModel } from '@/models/Project';
-import { auth } from '@/lib/auth';
-import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 
-async function checkAdmin() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-  return session;
-}
+
 
 export async function GET() {
   try {
+    if (!await checkAdmin()) return new Response(null,{status:401});
     await connectDB();
     const projects = await ProjectModel.find({}).sort({ createdAt: -1 }).lean();
     return NextResponse.json({ success: true, projects });
@@ -30,7 +26,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const data = await req.json();
+    const parsed = projectSchema.safeParse(await req.json());
+    if (!parsed.success) return NextResponse.json({error:"Invalid project fields"},{status:400});
+    const data=parsed.data;
     if (!data.slug || !data.title) {
       return NextResponse.json({ error: 'Slug and title are required' }, { status: 400 });
     }
@@ -47,7 +45,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true, project }, { status: 201 });
   } catch (error: any) {
     console.error('Error creating project:', error);
-    return NextResponse.json({ error: error.message || 'Failed to create project' }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to create project' }, { status: 500 });
   }
 }
 
@@ -58,13 +56,15 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { id, ...data } = await req.json();
+    const parsed = projectSchema.partial().extend({id:idSchema}).safeParse(await req.json());
+    if (!parsed.success) return NextResponse.json({error:"Invalid project fields"},{status:400});
+    const {id,...data}=parsed.data;
     if (!id) {
       return NextResponse.json({ error: 'Project ID is required' }, { status: 400 });
     }
 
     await connectDB();
-    const updated = await ProjectModel.findByIdAndUpdate(id, data, { new: true });
+    const updated = await ProjectModel.findByIdAndUpdate(id, data, { returnDocument: 'after' });
 
     revalidatePath('/project');
     revalidatePath('/');

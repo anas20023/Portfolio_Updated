@@ -8,6 +8,7 @@ import { profile } from '@/data/profile';
 import { getProfile } from '@/lib/get-profile';
 import { skills } from '@/data/projects';
 import { siteConfig } from '@/lib/constants';
+import Script from 'next/script';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -41,7 +42,7 @@ export const metadata: Metadata = {
     siteName: `${profile.name} — Portfolio`,
     images: [
       {
-        url: profile.image,
+        url: '/og-image.png',
         width: 1200,
         height: 630,
         alt: `${profile.name} — ${profile.title}`,
@@ -75,10 +76,7 @@ export default async function RootLayout({
 }) {
   const { name, resumeUrl } = await getProfile();
   return (
-    // suppressHydrationWarning is required, not defensive: next-themes' blocking
-    // script mutates this element's class before React hydrates, so the server
-    // HTML and the DOM React finds will always disagree here. It suppresses one
-    // level only — the rest of the tree still warns normally.
+
     <html
       lang="en"
       className={`${GeistSans.variable} ${GeistMono.variable}`}
@@ -89,18 +87,16 @@ export default async function RootLayout({
           attribute="class"
           defaultTheme="system"
           enableSystem
-          /* Navbar links and every card carry transition-colors / transition-all,
-             so without this a toggle animates every colour in the viewport at
-             once — a visible half-second smear rather than a switch. */
           disableTransitionOnChange
         >
           <a
             href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-accent-foreground"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-100 focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-accent-foreground"
           >
             Skip to content
           </a>
-          <script
+          <Script
+            id="person-jsonld"
             type="application/ld+json"
             dangerouslySetInnerHTML={{
               __html: JSON.stringify({

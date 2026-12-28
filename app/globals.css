@@ -221,3 +221,10 @@ button:enabled { cursor: pointer; }
 .markdown hr { border-color: var(--border); }
 .markdown .task-list-item { list-style: none; }
 .markdown .task-list-item input { margin-right: .35em; }
+
+html { scroll-padding-top:5rem; }
+.hljs-keyword,.hljs-selector-tag,.hljs-literal { color: light-dark(#8231a3,#dd9dfb); }
+.hljs-string,.hljs-attr,.hljs-title { color: light-dark(#075d75,#75d9ed); }
+.hljs-number,.hljs-built_in { color: light-dark(#9a3904,#ffbd79); }
+.hljs-comment { color: var(--muted); font-style: italic; }
+@media(min-width:768px) and (max-width:900px){ header nav > div a {padding-inline:.48rem;} header nav kbd {display:none;} }

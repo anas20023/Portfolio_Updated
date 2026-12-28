@@ -36,7 +36,7 @@ export default function AdminDashboardPage() {
   const [seedMessage, setSeedMessage] = useState<string | null>(null);
 
   const fetchData = async () => {
-    setLoading(true);
+
     try {
       const [leadsRes, projectsRes] = await Promise.all([
         fetch('/api/admin/leads'),
@@ -65,7 +65,8 @@ export default function AdminDashboardPage() {
   };
 
   useEffect(() => {
-    fetchData();
+    const timer = setTimeout(fetchData, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const handleSeed = async () => {

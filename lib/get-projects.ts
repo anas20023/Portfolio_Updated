@@ -1,7 +1,7 @@
 import { cache } from 'react';
 import { connectDB } from '@/lib/db';
 import { ProjectModel } from '@/models/Project';
-import { projects as staticProjects, featuredProjects as staticFeatured } from '@/data/projects';
+import { projects as staticProjects } from '@/data/projects';
 import type { Project } from '@/data/types';
 
 export const getAllProjects = cache(async (): Promise<Project[]> => {
@@ -24,47 +24,29 @@ export const getAllProjects = cache(async (): Promise<Project[]> => {
         links: p.links || {},
         challenges: p.challenges || [],
         futurePlans: p.futurePlans || [],
-      }));
+      })).map(cleanLinks);
     }
   } catch (err: any) {
     // MongoDB might not be configured or offline yet in dev
     console.warn('[getAllProjects] Using static data fallback (MongoDB offline or unconfigured)');
   }
-  return staticProjects;
+  return staticProjects.map(cleanLinks);
 });
 
 export const getFeaturedProjects = cache(async (): Promise<Project[]> => {
   const all = await getAllProjects();
   const featured = all.filter((p) => p.featured);
-  return featured.length > 0 ? featured : staticFeatured;
+  return featured.length ? featured : all.slice(0, 4);
 });
 
 export const getProjectBySlug = cache(async (slug: string): Promise<Project | undefined> => {
-  try {
-    await connectDB();
-    const doc: any = await ProjectModel.findOne({ slug }).lean();
-    if (doc) {
-      return {
-        slug: doc.slug,
-        title: doc.title,
-        category: doc.category,
-        featured: doc.featured ?? false,
-        summary: doc.summary,
-        status: doc.status,
-        thumbnail: doc.thumbnail,
-        coverImage: doc.coverImage || doc.thumbnail,
-        gallery: doc.gallery || [],
-        timeline: doc.timeline || '',
-        techStack: doc.techStack || [],
-        links: doc.links || {},
-        challenges: doc.challenges || [],
-        futurePlans: doc.futurePlans || [],
-      };
-    }
-  } catch (err: any) {
-    // MongoDB might not be configured or offline yet in dev
-    console.warn(`[getProjectBySlug] Using static fallback for "${slug}"`);
-  }
-  return staticProjects.find((p) => p.slug === slug);
+  return (await getAllProjects()).find(p => p.slug === slug);
 });
 
+function cleanLinks(project: Project): Project {
+  const { live, github } = project.links;
+  return { ...project, links: {
+    live: live?.includes('your-live-url') ? undefined : live,
+    github: github?.includes('your-repository') || (project.slug === 'borrow-bee' && github?.includes('SDP3_Admin_Dashboard')) ? undefined : github,
+  }};
+}
