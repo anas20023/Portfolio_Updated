@@ -14,8 +14,9 @@ import {
   Check,
 } from 'lucide-react';
 import Image from 'next/image';
-import { MarkdownEditor } from '@/components/admin/MarkdownEditor';
-import { stripMarkdown } from '@/lib/markdown';
+import { Markdown } from '@/components/shared/Markdown';
+import { MarkdownEditor, MarkdownList } from '@/components/admin/MarkdownEditor';
+import { markdownExcerpt, stripMarkdown } from '@/lib/markdown';
 
 interface Project {
   _id: string;
@@ -27,6 +28,9 @@ interface Project {
   status: 'Live' | 'In Progress' | 'Completed' | 'Archived';
   thumbnail: string;
   techStack: string[];
+  timeline: string;
+  challenges: string[];
+  futurePlans: string[];
   links: { live?: string; github?: string };
 }
 
@@ -48,7 +52,10 @@ export default function AdminProjectsPage() {
     status: 'Live',
     featured: false,
     thumbnail: '',
-    techStack: 'React, Next.js, Node.js, MongoDB',
+    techStack: ['React', 'Next.js', 'Node.js', 'MongoDB'],
+    timeline: '',
+    challenges: [] as string[],
+    futurePlans: [] as string[],
     liveUrl: '',
     githubUrl: '',
   };
@@ -71,28 +78,24 @@ export default function AdminProjectsPage() {
       status: project.status,
       featured: project.featured,
       thumbnail: project.thumbnail,
-      techStack: project.techStack?.join(', ') || '',
+      techStack: project.techStack ?? [],
+      timeline: project.timeline ?? '',
+      challenges: project.challenges ?? [],
+      futurePlans: project.futurePlans ?? [],
       liveUrl: project.links?.live || '',
       githubUrl: project.links?.github || '',
     });
     setShowModal(true);
   };
 
-  const fetchProjects = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/admin/projects');
-      const data = await res.json();
-      setProjects(data.projects || []);
-    } catch (err) {
-      console.error('Failed to load projects:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchProjects();
+    const request = new AbortController();
+    fetch('/api/admin/projects', { signal: request.signal })
+      .then(res => res.json())
+      .then(data => setProjects(data.projects || []))
+      .catch(err => { if (!request.signal.aborted) console.error('Failed to load projects:', err); })
+      .finally(() => { if (!request.signal.aborted) setLoading(false); });
+    return () => request.abort();
   }, []);
 
   const handleToggleFeatured = async (project: Project) => {
@@ -159,14 +162,17 @@ export default function AdminProjectsPage() {
     setSaving(true);
     try {
       const payload = {
-        slug: form.slug || form.title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+        slug: form.slug || stripMarkdown(form.title).toLowerCase().replace(/[^a-z0-9]+/g, '-'),
         title: form.title,
         category: form.category,
         featured: form.featured,
         summary: form.summary,
         status: form.status,
         thumbnail: form.thumbnail,
-        techStack: form.techStack.split(',').map((s) => s.trim()).filter(Boolean),
+        techStack: form.techStack.map(text => text.trim()).filter(Boolean),
+        timeline: form.timeline,
+        challenges: form.challenges.filter(text => text.trim()),
+        futurePlans: form.futurePlans.filter(text => text.trim()),
         links: {
           live: form.liveUrl,
           github: form.githubUrl,
@@ -266,9 +272,9 @@ export default function AdminProjectsPage() {
                 {/* Thumbnail */}
                 <div className="relative h-44 w-full bg-surface-raised overflow-hidden">
                   {proj.thumbnail ? (
-                    <img
+                    <Image fill unoptimized
                       src={proj.thumbnail}
-                      alt={proj.title}
+                      alt={stripMarkdown(proj.title)}
                       className="h-full w-full object-cover"
                       style={{ objectFit: 'cover' }}
                     />
@@ -291,7 +297,7 @@ export default function AdminProjectsPage() {
                 <div className="p-4 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-semibold text-accent uppercase">
-                      {proj.category}
+                      <Markdown inline>{proj.category}</Markdown>
                     </span>
                     <button
                       onClick={() => handleToggleFeatured(proj)}
@@ -307,8 +313,8 @@ export default function AdminProjectsPage() {
                     </button>
                   </div>
 
-                  <h3 className="font-bold text-foreground text-sm line-clamp-1">{proj.title}</h3>
-                  <p className="text-xs text-muted line-clamp-2">{stripMarkdown(proj.summary)}</p>
+                  <h3 className="font-bold text-foreground text-sm line-clamp-1"><Markdown inline>{proj.title}</Markdown></h3>
+                  <p className="text-xs text-muted line-clamp-2"><Markdown inline>{markdownExcerpt(proj.summary)}</Markdown></p>
 
                   <div className="flex flex-wrap gap-1 pt-1">
                     {proj.techStack?.slice(0, 4).map((tech) => (
@@ -316,7 +322,7 @@ export default function AdminProjectsPage() {
                         key={tech}
                         className="text-[10px] px-2 py-0.5 rounded-md bg-surface-raised text-muted"
                       >
-                        {tech}
+                        <Markdown inline>{tech}</Markdown>
                       </span>
                     ))}
                     {(proj.techStack?.length || 0) > 4 && (
@@ -376,7 +382,7 @@ export default function AdminProjectsPage() {
 
       {/* Add / Edit Project Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
           <div className="w-full max-w-xl rounded-2xl border border-border bg-surface p-6 shadow-2xl my-8">
             <h3 className="text-lg font-bold text-foreground">
               {editingProject ? 'Edit Portfolio Project' : 'Add New Portfolio Project'}
@@ -388,20 +394,8 @@ export default function AdminProjectsPage() {
             </p>
 
             <form onSubmit={handleSaveProject} className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-foreground mb-1">
-                    Project Title *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={form.title}
-                    onChange={(e) => setForm({ ...form, title: e.target.value })}
-                    placeholder="e.g. AI Workflow Platform"
-                    className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-accent focus:outline-none"
-                  />
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <MarkdownEditor inline required label="Project title" value={form.title} onChange={title => setForm({ ...form, title })} />
                 <div>
                   <label className="block text-xs font-medium text-foreground mb-1">
                     URL Slug
@@ -416,19 +410,8 @@ export default function AdminProjectsPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-foreground mb-1">
-                    Category
-                  </label>
-                  <input
-                    type="text"
-                    value={form.category}
-                    onChange={(e) => setForm({ ...form, category: e.target.value })}
-                    placeholder="Full Stack, Frontend, etc."
-                    className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-accent focus:outline-none"
-                  />
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <MarkdownEditor inline required label="Category" value={form.category} onChange={category => setForm({ ...form, category })} />
                 <div>
                   <label className="block text-xs font-medium text-foreground mb-1">
                     Status
@@ -447,25 +430,17 @@ export default function AdminProjectsPage() {
               </div>
 
               <MarkdownEditor
-                label="Project Description (Markdown or Normal Text) *"
+                label="Project description" required
                 value={form.summary}
                 onChange={(val) => setForm({ ...form, summary: val })}
                 placeholder="Write in normal text or format with markdown (headings, bold, lists, links)..."
                 rows={4}
               />
 
-              <div>
-                <label className="block text-xs font-medium text-foreground mb-1">
-                  Tech Stack (comma separated)
-                </label>
-                <input
-                  type="text"
-                  value={form.techStack}
-                  onChange={(e) => setForm({ ...form, techStack: e.target.value })}
-                  placeholder="Next.js, Tailwind CSS, TypeScript, MongoDB"
-                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-accent focus:outline-none"
-                />
-              </div>
+              <MarkdownEditor inline label="Timeline" value={form.timeline} onChange={timeline => setForm({ ...form, timeline })} />
+              <MarkdownList inline label="technology" value={form.techStack} onChange={techStack => setForm({ ...form, techStack })} />
+              <MarkdownList label="challenge" value={form.challenges} onChange={challenges => setForm({ ...form, challenges })} />
+              <MarkdownList label="future improvement" value={form.futurePlans} onChange={futurePlans => setForm({ ...form, futurePlans })} />
 
               {/* Thumbnail URL + ImageKit Upload */}
               <div>
@@ -498,7 +473,7 @@ export default function AdminProjectsPage() {
                 </div>
                 {form.thumbnail && (
                   <div className="mt-2 relative h-28 w-full rounded-lg overflow-hidden border border-border bg-surface-raised">
-                    <img
+                    <Image fill unoptimized
                       src={form.thumbnail}
                       alt="Thumbnail preview"
                       className="h-full w-full object-cover"
@@ -508,7 +483,7 @@ export default function AdminProjectsPage() {
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-foreground mb-1">
                     Live Demo Link

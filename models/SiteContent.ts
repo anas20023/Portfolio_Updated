@@ -9,6 +9,7 @@ import type {
 
 export interface ISiteContent extends Document {
   key: string; // e.g. 'main'
+  savedSections?: string[];
   skills: SkillGroup[];
   services: Service[];
   education: EducationItem[];
@@ -21,6 +22,7 @@ export interface ISiteContent extends Document {
 const SiteContentSchema = new Schema<ISiteContent>(
   {
     key: { type: String, default: 'main', unique: true, index: true },
+    savedSections: { type: [String], default: undefined },
     skills: [
       {
         category: { type: String, required: true },

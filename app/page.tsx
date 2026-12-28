@@ -1,44 +1,23 @@
 import { Hero } from '@/components/hero/Hero';
-import { About } from '@/components/about/About';
-import { ProjectsSection } from '@/components/projects/ProjectCard';
-import { Experience } from '@/components/experience/Experience';
-import { Contact } from '@/components/contact/Contact';
+import { ProjectBrowser } from '@/components/projects/ProjectBrowser';
 import { getFeaturedProjects } from '@/lib/get-projects';
 import { getProfile } from '@/lib/get-profile';
-import { getSiteContent } from '@/lib/get-content';
 import Script from 'next/script';
 
-// Incremental Static Regeneration (ISR) with 60-second background revalidation
 export const revalidate = 60;
 
 export default async function Home() {
-  const [profile, siteContent, featured] = await Promise.all([
-    getProfile(),
-    getSiteContent(),
-    getFeaturedProjects(),
-  ]);
-
+  const [profile, projects] = await Promise.all([getProfile(), getFeaturedProjects()]);
   return (
-    <>
+    <div className="wrap">
       <Hero profile={profile} />
-      <About
-        profile={profile}
-        skills={siteContent.skills}
-        services={siteContent.services}
-      />
-      <ProjectsSection projects={featured} />
-      <Experience
-        education={siteContent.education}
-        leadership={siteContent.leadership}
-        competitiveProgramming={siteContent.competitiveProgramming}
-      />
-      <Contact profile={profile} />
+      <ProjectBrowser projects={projects} featured />
       <Script
         id="tawk-to"
         src="https://embed.tawk.to/6a8ee09ab56df5344af1eedd/1k0v1qnag"
         strategy="afterInteractive"
         crossOrigin="anonymous"
       />
-    </>
+    </div>
   );
 }

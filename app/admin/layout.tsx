@@ -61,9 +61,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   };
 
   return (
-    <div className="flex min-h-screen bg-surface-raised/40 text-foreground">
+    <div className="flex flex-col lg:flex-row min-h-screen bg-surface-raised/40 text-foreground">
       {/* Sidebar */}
-      <aside className="w-64 border-r border-border bg-surface flex flex-col justify-between shrink-0">
+      <aside className="w-full lg:w-64 lg:sticky lg:top-0 lg:h-screen border-r border-border bg-surface flex flex-col justify-between shrink-0">
         <div>
           <div className="p-6 border-b border-border flex items-center justify-between">
             <Link href="/admin" className="font-bold text-lg tracking-tight flex items-center gap-2">
@@ -72,7 +72,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </Link>
           </div>
 
-          <nav className="p-4 space-y-1">
+          <nav className="flex overflow-x-auto whitespace-nowrap gap-1 p-3 lg:flex-col">
             {navItems.map((item) => {
               const active = pathname === item.href;
               const Icon = item.icon;
@@ -95,7 +95,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
 
         {/* User Footer */}
-        <div className="p-4 border-t border-border space-y-2">
+        <div className="flex items-center justify-between gap-3 p-3 border-t border-border lg:block lg:space-y-2">
           <Link
             href="/"
             target="_blank"
@@ -124,8 +124,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col overflow-y-auto">
-        <header className="h-16 border-b border-border bg-surface/60 backdrop-blur px-8 flex items-center justify-between shrink-0">
+      <main className="min-w-0 flex-1 flex flex-col overflow-x-auto">
+        <header className="h-16 border-b border-border bg-surface/60 backdrop-blur px-4 sm:px-8 flex items-center justify-between shrink-0">
           <h1 className="text-base font-semibold capitalize">
             {pathname.replace('/admin', '').replace('/', '') || 'Dashboard Overview'}
           </h1>
@@ -138,7 +138,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         </header>
 
-        <div className="p-8 max-w-7xl w-full mx-auto">{children}</div>
+        <div className="p-4 sm:p-8 max-w-7xl w-full mx-auto">{children}</div>
       </main>
     </div>
   );

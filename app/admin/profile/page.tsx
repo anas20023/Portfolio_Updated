@@ -1,5 +1,8 @@
 'use client';
 
+import Image from 'next/image';
+import { MarkdownEditor, MarkdownList } from '@/components/admin/MarkdownEditor';
+import type { Profile } from '@/data/types';
 import { useEffect, useState } from 'react';
 import {
   User,
@@ -20,7 +23,7 @@ export default function AdminProfilePage() {
   const [uploading, setUploading] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
 
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<Profile>({
     name: '',
     title: '',
     headline: '',
@@ -37,7 +40,8 @@ export default function AdminProfilePage() {
     image: '',
     github: '',
     linkedin: '',
-    techBadges: '',
+    techBadges: [],
+    quickFacts: [],
     stats: {
       problemsSolved: 0,
       githubRepos: 0,
@@ -47,6 +51,7 @@ export default function AdminProfilePage() {
     about: {
       whoIAm: '',
       whatIDo: '',
+      interests: [],
     },
   });
 
@@ -57,14 +62,15 @@ export default function AdminProfilePage() {
         if (data.profile) {
           setForm({
             ...data.profile,
-            techBadges: data.profile.techBadges?.join(', ') || '',
+            techBadges: data.profile.techBadges ?? [],
+            quickFacts: data.profile.quickFacts ?? [],
             stats: data.profile.stats || {
               problemsSolved: 0,
               githubRepos: 0,
               githubStars: 0,
               projects: 0,
             },
-            about: data.profile.about || { whoIAm: '', whatIDo: '' },
+            about: { whoIAm: '', whatIDo: '', interests: [], ...data.profile.about },
           });
         }
       })
@@ -94,19 +100,17 @@ export default function AdminProfilePage() {
     }
   };
 
+  function setInterests(interests: Profile['about']['interests']) {
+    setForm({ ...form, about: { ...form.about, interests } });
+  }
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     setSavedSuccess(false);
 
     try {
-      const payload = {
-        ...form,
-        techBadges: form.techBadges
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean),
-      };
+      const payload = { ...form, techBadges: form.techBadges.map(text => text.trim()).filter(Boolean) };
 
       const res = await fetch('/api/admin/profile', {
         method: 'PUT',
@@ -148,7 +152,7 @@ export default function AdminProfilePage() {
 
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || uploading}
           className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent text-accent-foreground text-xs font-semibold hover:opacity-90 disabled:opacity-50 transition-all cursor-pointer shadow-xs"
         >
           {saving ? (
@@ -168,79 +172,24 @@ export default function AdminProfilePage() {
           <User className="h-4 w-4 text-accent" /> Core Identity
         </h3>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-medium text-foreground mb-1">Full Name</label>
-            <input
-              type="text"
-              required
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-accent focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-foreground mb-1">Professional Title</label>
-            <input
-              type="text"
-              value={form.title}
-              onChange={(e) => setForm({ ...form, title: e.target.value })}
-              placeholder="e.g. Software Engineer"
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-accent focus:outline-none"
-            />
-          </div>
-
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-medium text-foreground mb-1">Hero Headline</label>
-            <input
-              type="text"
-              value={form.headline}
-              onChange={(e) => setForm({ ...form, headline: e.target.value })}
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-accent focus:outline-none"
-            />
-          </div>
-
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-medium text-foreground mb-1">Motto / Tagline</label>
-            <input
-              type="text"
-              value={form.motto}
-              onChange={(e) => setForm({ ...form, motto: e.target.value, tagline: e.target.value })}
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-accent focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-foreground mb-1">Location</label>
-            <input
-              type="text"
-              value={form.location}
-              onChange={(e) => setForm({ ...form, location: e.target.value })}
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-accent focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-foreground mb-1">Availability</label>
-            <input
-              type="text"
-              value={form.availability}
-              onChange={(e) => setForm({ ...form, availability: e.target.value })}
-              placeholder="e.g. Open to opportunities"
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-accent focus:outline-none"
-            />
-          </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <MarkdownEditor label="Full name" required inline value={form.name} onChange={name => setForm({ ...form, name })} />
+          <MarkdownEditor label="Professional title" inline value={form.title} onChange={title => setForm({ ...form, title })} />
+          <MarkdownEditor label="Location" inline value={form.location} onChange={location => setForm({ ...form, location })} />
+          <MarkdownEditor label="Availability" inline value={form.availability} onChange={availability => setForm({ ...form, availability })} />
         </div>
+        <MarkdownEditor label="Hero headline" inline value={form.headline} onChange={headline => setForm({ ...form, headline })} />
+        <MarkdownEditor label="Homepage introduction" value={form.bio} onChange={bio => setForm({ ...form, bio })} />
+        <MarkdownEditor label="Motto / tagline" value={form.motto} onChange={motto => setForm({ ...form, motto, tagline: motto })} />
 
         {/* Profile Avatar / Photo */}
         <div className="pt-2 border-t border-border">
           <label className="block text-xs font-medium text-foreground mb-1">
             Avatar / Profile Photo
           </label>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             {form.image && (
-              <img
+              <Image width={56} height={56} unoptimized
                 src={form.image}
                 alt="Profile Avatar"
                 className="h-14 w-14 shrink-0 rounded-full object-cover border border-border"
@@ -349,18 +298,7 @@ export default function AdminProfilePage() {
           </div>
         </div>
 
-        <div>
-          <label className="block text-xs font-medium text-foreground mb-1">
-            Top Tech Badges (comma separated)
-          </label>
-          <input
-            type="text"
-            value={form.techBadges}
-            onChange={(e) => setForm({ ...form, techBadges: e.target.value })}
-            placeholder="Next.js, Node.js, C++, MongoDB, Competitive Programming"
-            className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-accent focus:outline-none"
-          />
-        </div>
+        <MarkdownList label="tech badge" inline value={form.techBadges} onChange={techBadges => setForm({ ...form, techBadges })} />
       </div>
 
       {/* Contact & Social Links */}
@@ -418,36 +356,36 @@ export default function AdminProfilePage() {
           <Briefcase className="h-4 w-4 text-accent" /> About Section Copy
         </h3>
 
-        <div>
-          <label className="block text-xs font-medium text-foreground mb-1">Who I Am</label>
-          <textarea
-            rows={3}
-            value={form.about?.whoIAm || ''}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                about: { ...form.about, whoIAm: e.target.value },
-              })
-            }
-            className="w-full rounded-lg border border-border bg-background p-3 text-xs text-foreground focus:border-accent focus:outline-none"
-          />
-        </div>
-
-        <div>
-          <label className="block text-xs font-medium text-foreground mb-1">What I Do</label>
-          <textarea
-            rows={3}
-            value={form.about?.whatIDo || ''}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                about: { ...form.about, whatIDo: e.target.value },
-              })
-            }
-            className="w-full rounded-lg border border-border bg-background p-3 text-xs text-foreground focus:border-accent focus:outline-none"
-          />
-        </div>
+        <MarkdownEditor label="Who I am" value={form.about.whoIAm}
+          onChange={whoIAm => setForm({ ...form, about: { ...form.about, whoIAm } })} />
+        <MarkdownEditor label="What I do" value={form.about.whatIDo}
+          onChange={whatIDo => setForm({ ...form, about: { ...form.about, whatIDo } })} />
+        <MarkdownEditor label="Summary" value={form.summary} onChange={summary => setForm({ ...form, summary })} />
+        <MarkdownEditor label="Current focus" value={form.currentFocus} onChange={currentFocus => setForm({ ...form, currentFocus })} />
+        <h4 className="font-medium">Quick facts</h4>
+        {form.quickFacts.map((fact, index) => (
+          <div key={index} className="grid gap-2 rounded-lg border border-border p-3">
+            <MarkdownEditor inline label="Fact label" value={fact.label} required
+              onChange={label => setForm({ ...form, quickFacts: form.quickFacts.map((item, i) => i === index ? { ...item, label } : item) })} />
+            <MarkdownEditor label="Fact value" rows={2} value={fact.value} required
+              onChange={value => setForm({ ...form, quickFacts: form.quickFacts.map((item, i) => i === index ? { ...item, value } : item) })} />
+            <button className="control justify-self-end" type="button" onClick={() => setForm({ ...form, quickFacts: form.quickFacts.filter((_, i) => i !== index) })}>Remove fact</button>
+          </div>
+        ))}
+        <button className="control" type="button" onClick={() => setForm({ ...form, quickFacts: [...form.quickFacts, { label: '', value: '' }] })}>Add fact</button>
+        <h4 className="font-medium">Interests</h4>
+        {form.about.interests.map((interest, index) => (
+          <div key={index} className="grid gap-2 rounded-lg border border-border p-3">
+            <MarkdownEditor inline label="Interest" required value={interest.name}
+              onChange={name => setInterests(form.about.interests.map((item, i) => i === index ? { ...item, name } : item))} />
+            <MarkdownEditor label="Description" rows={2} value={interest.description}
+              onChange={description => setInterests(form.about.interests.map((item, i) => i === index ? { ...item, description } : item))} />
+            <button className="control justify-self-end" type="button" onClick={() => setInterests(form.about.interests.filter((_, i) => i !== index))}>Remove interest</button>
+          </div>
+        ))}
+        <button className="control" type="button" onClick={() => setInterests([...form.about.interests, { name: '', description: '' }])}>Add interest</button>
       </div>
+      <button className="control primary" type="submit" disabled={saving || uploading}>{saving ? 'Saving...' : 'Save changes'}</button>
     </form>
   );
 }

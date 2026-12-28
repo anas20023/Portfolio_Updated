@@ -1,19 +1,3 @@
-import { marked } from 'marked';
-
-// Configure marked to support line breaks for normal text as well as GFM markdown
-marked.setOptions({
-  breaks: true,
-  gfm: true,
-});
-
-/**
- * Renders markdown or plain text with line breaks preserved into HTML.
- */
-export function renderMarkdown(content: string = ''): string {
-  if (!content) return '';
-  return marked.parse(content, { async: false, breaks: true, gfm: true }) as string;
-}
-
 /**
  * Strips markdown tags, badges, images, and formatting, returning a clean plain text excerpt suitable for previews and cards.
  */
@@ -35,7 +19,7 @@ export function stripMarkdown(content: string = ''): string {
     // Remove HTML tags
     .replace(/<[^>]*>/g, '')
     // Remove headers (#, ##, etc.) anywhere in the string
-    .replace(/#{1,6}\s*/g, '')
+    .replace(/^#{1,6}\s+/gm, '')
     // Remove blockquotes and list markers
     .replace(/^\s*>\s*/gm, '')
     .replace(/>\s*/g, '')
@@ -51,4 +35,13 @@ export function stripMarkdown(content: string = ''): string {
     // Collapse multiple whitespace and linebreaks into a single space
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+// Use the opening paragraph for cards, skipping a README title and image badges.
+export function markdownExcerpt(text: string): string {
+  for (const block of text.split(/\n\s*\n/)) {
+    const paragraph = block.trim().replace(/^#{1,6} [^\n]*(?:\n|$)/, '').replace(/^>\s?/gm, '');
+    if (stripMarkdown(paragraph)) return paragraph.slice(0, 400);
+  }
+  return '';
 }

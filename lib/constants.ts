@@ -5,10 +5,10 @@ export const siteConfig = {
   description:
     'Software Engineer & Algorithmic Problem Solver building scalable web applications and solving complex algorithmic challenges.',
   navItems: [
-    { label: 'About & Skills', href: '#about' },
-    { label: 'Projects', href: '#projects' },
-    { label: 'Milestones & CP', href: '#journey' },
-    { label: 'Contact', href: '#contact' },
+    { label: 'Projects', href: '/project' },
+    { label: 'About', href: '/about' },
+    { label: 'Experience', href: '/experience' },
+    { label: 'Contact', href: '/contact' },
   ],
   social: {
     github: 'https://github.com/anas20023',

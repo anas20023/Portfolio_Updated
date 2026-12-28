@@ -1,5 +1,6 @@
 'use client';
 
+import { Markdown } from '@/components/shared/Markdown';
 import { useState } from 'react';
 import { Controller, useForm, type Control } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -21,7 +22,6 @@ import {
   TextField,
 } from '@heroui/react';
 import { GithubIcon, LinkedinIcon } from '@/components/shared/BrandIcons';
-import { profile as staticProfile } from '@/data/profile';
 import type { Profile } from '@/data/types';
 
 const schema = z.object({
@@ -76,32 +76,34 @@ function ContactField({
   );
 }
 
-export function Contact({ profile = staticProfile }: { profile?: Profile }) {
+type ContactProps = Pick<Profile, 'email' | 'github' | 'linkedin' | 'location'>;
+
+export function Contact({ email, github, linkedin, location }: ContactProps) {
   const contactItems = [
     {
-      label: 'Direct Email',
-      value: profile.email,
-      href: `mailto:${profile.email}`,
+      label: 'Email',
+      value: email,
+      href: `mailto:${email}`,
       Icon: Mail,
       hint: 'Preferred for opportunities',
     },
     {
-      label: 'GitHub Profile',
-      value: profile.github.replace('https://', ''),
-      href: profile.github,
+      label: 'GitHub',
+      value: github.replace('https://', ''),
+      href: github,
       Icon: GithubIcon,
       hint: 'Repositories & code samples',
     },
     {
       label: 'LinkedIn',
-      value: profile.linkedin.replace('https://', ''),
-      href: profile.linkedin,
+      value: linkedin.replace('https://', ''),
+      href: linkedin,
       Icon: LinkedinIcon,
       hint: 'Professional network',
     },
     {
-      label: 'Base Location',
-      value: profile.location,
+      label: 'Location',
+      value: location,
       href: undefined,
       Icon: MapPin,
       hint: 'Available remotely or hybrid',
@@ -135,40 +137,35 @@ export function Contact({ profile = staticProfile }: { profile?: Profile }) {
       setSubmitted(true);
       reset();
       setTimeout(() => setSubmitted(false), 5000);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Something went wrong. Please try again.');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
     }
   };
 
   return (
-    <section id="contact" className="scroll-mt-24 py-16 sm:py-24 lg:py-28">
-      <div className="mx-auto w-full max-w-7xl px-6 lg:px-8">
-        <div className="mb-12 max-w-2xl">
-          <p className="mb-2.5 text-xs font-semibold tracking-wide text-accent">
-            Communication
-          </p>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
-            Let&apos;s start a conversation
-          </h2>
+    <section id="contact" className="wrap page">
+      <div>
+        <div className="mb-9">
+          <h1>Contact</h1>
           <p className="mt-3.5 text-base leading-relaxed text-muted">
-            Whether you&apos;re hiring for a software engineering position, discussing full-stack projects, or exploring algorithmic collaboration, I&apos;d love to connect.
+            Have a role or a project in mind? Send me a message.
           </p>
         </div>
 
         <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
           {/* Direct Channels */}
-          <div className="flex flex-col gap-3">
+          <div className="flex min-w-0 flex-col divide-y divide-border">
             {contactItems.map(({ label, value, href, Icon, hint }) => {
               const inner = (
-                <div className="group flex items-center justify-between rounded-xl border border-border bg-surface p-4 transition-all hover:border-accent/50">
+                <div className="group flex items-center justify-between py-4 transition-colors hover:text-muted">
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-accent/10 text-accent transition-colors group-hover:bg-accent/20">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-default text-accent transition-colors group-hover:bg-accent/20">
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
                       <p className="text-xs text-muted">{label}</p>
                       <p className="truncate text-sm font-semibold text-foreground">
-                        {value}
+                        {href ? value : <Markdown inline>{value}</Markdown>}
                       </p>
                       <p className="text-[11px] text-muted">{hint}</p>
                     </div>
@@ -196,20 +193,20 @@ export function Contact({ profile = staticProfile }: { profile?: Profile }) {
           {/* Form */}
           <form
             onSubmit={handleSubmit(onSubmit)}
-            className="rounded-2xl border border-border bg-surface p-6 sm:p-8"
+            className="min-w-0 rounded-xl border border-border bg-surface p-5 shadow-xs sm:p-7"
             noValidate
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <ContactField
                 control={control}
                 name="name"
-                label="Your Name"
+                label="Your name"
                 placeholder="Jane Doe"
               />
               <ContactField
                 control={control}
                 name="email"
-                label="Email Address"
+                label="Email address"
                 type="email"
                 placeholder="jane@example.com"
               />
@@ -219,7 +216,7 @@ export function Contact({ profile = staticProfile }: { profile?: Profile }) {
                 control={control}
                 name="subject"
                 label="Subject"
-                placeholder="Software Engineering Role / Project Inquiry"
+                placeholder="Project inquiry"
               />
               <ContactField
                 control={control}
@@ -230,7 +227,7 @@ export function Contact({ profile = staticProfile }: { profile?: Profile }) {
               />
             </div>
 
-            <div className="mt-6 flex items-center gap-4">
+            <div className="mt-6 flex flex-wrap items-center gap-4">
               <Button
                 type="submit"
                 variant="primary"
@@ -242,7 +239,7 @@ export function Contact({ profile = staticProfile }: { profile?: Profile }) {
                 {isSubmitting ? 'Sending...' : 'Send message'}
               </Button>
               {submitted && (
-                <motion.p
+                <motion.p role="status"
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400"
@@ -252,12 +249,10 @@ export function Contact({ profile = staticProfile }: { profile?: Profile }) {
                 </motion.p>
               )}
               {errorMsg && (
-                <p className="text-xs font-medium text-rose-500">{errorMsg}</p>
+                <p role="alert" className="text-xs font-medium text-rose-500">{errorMsg}</p>
               )}
             </div>
-            <p className="mt-4 text-[11px] text-muted">
-              Inquiries are tracked in CRM — or email me directly at {profile.email}.
-            </p>
+
           </form>
         </div>
       </div>

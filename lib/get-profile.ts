@@ -4,10 +4,15 @@ import { ProfileModel } from '@/models/Profile';
 import { profile as staticProfile } from '@/data/profile';
 import type { Profile } from '@/data/types';
 
+// The bundled WebP is a smaller copy of the original CMS portrait.
+const portrait = (url: string) => url === 'https://i.ibb.co.com/HfnjnzdR/SKN04151.jpg' ? '/anas-portrait.webp' : url;
+
 export const getProfile = cache(async (): Promise<Profile> => {
   try {
     await connectDB();
-    const doc: any = await ProfileModel.findOne({}).lean();
+    const doc = await ProfileModel.findOne({})
+      .select('-quickFacts._id -about.interests._id')
+      .lean();
     if (doc) {
       return {
         name: doc.name || staticProfile.name,
@@ -23,18 +28,18 @@ export const getProfile = cache(async (): Promise<Profile> => {
         email: doc.email || staticProfile.email,
         phone: doc.phone || staticProfile.phone,
         resumeUrl: doc.resumeUrl || staticProfile.resumeUrl,
-        image: doc.image || staticProfile.image,
+        image: portrait(doc.image || staticProfile.image),
         github: doc.github || staticProfile.github,
         linkedin: doc.linkedin || staticProfile.linkedin,
-        techBadges: doc.techBadges?.length ? doc.techBadges : staticProfile.techBadges,
-        stats: doc.stats || staticProfile.stats,
-        quickFacts: doc.quickFacts?.length ? doc.quickFacts : staticProfile.quickFacts,
-        about: doc.about || staticProfile.about,
+        techBadges: doc.techBadges ?? staticProfile.techBadges,
+        stats: { ...staticProfile.stats, ...doc.stats },
+        quickFacts: doc.quickFacts ?? staticProfile.quickFacts,
+        about: { ...staticProfile.about, ...doc.about },
       };
     }
   } catch (err) {
     console.warn('[getProfile] Using static fallback');
   }
-  return staticProfile;
+  return { ...staticProfile, image: portrait(staticProfile.image) };
 });
 

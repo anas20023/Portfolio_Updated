@@ -35,6 +35,7 @@ export async function PUT(req: Request) {
     }
 
     const data = await req.json();
+    for (const key of ['_id', '__v', 'createdAt', 'updatedAt']) delete data[key];
     await connectDB();
 
     const updated = await ProfileModel.findOneAndUpdate(
@@ -43,7 +44,9 @@ export async function PUT(req: Request) {
       { new: true, upsert: true }
     );
 
-    revalidatePath('/');
+    revalidatePath('/', 'layout');
+    revalidatePath('/about');
+    revalidatePath('/contact');
     return NextResponse.json({ success: true, profile: updated });
   } catch (error: any) {
     console.error('Error updating profile:', error);

@@ -38,10 +38,10 @@ export async function POST(req: Request) {
     await connectDB();
     const project = await ProjectModel.create(data);
 
-    revalidatePath('/projects');
+    revalidatePath('/project');
     revalidatePath('/');
     if (project?.slug) {
-      revalidatePath(`/projects/${project.slug}`);
+      revalidatePath(`/project/${project.slug}`);
     }
 
     return NextResponse.json({ success: true, project }, { status: 201 });
@@ -66,10 +66,10 @@ export async function PUT(req: Request) {
     await connectDB();
     const updated = await ProjectModel.findByIdAndUpdate(id, data, { new: true });
 
-    revalidatePath('/projects');
+    revalidatePath('/project');
     revalidatePath('/');
     if (updated?.slug) {
-      revalidatePath(`/projects/${updated.slug}`);
+      revalidatePath(`/project/${updated.slug}`);
     }
 
     return NextResponse.json({ success: true, project: updated });
@@ -95,7 +95,7 @@ export async function DELETE(req: Request) {
     await connectDB();
     await ProjectModel.findByIdAndDelete(id);
 
-    revalidatePath('/projects');
+    revalidatePath('/project');
     revalidatePath('/');
 
     return NextResponse.json({ success: true, message: 'Project deleted' });

@@ -20,7 +20,8 @@ import type { Project } from '@/data/types';
 import { Tag } from '@/components/shared/Tag';
 import { ProjectCard } from '@/components/projects/ProjectCard';
 import { Reveal } from '@/components/layout/Section';
-import { renderMarkdown, stripMarkdown } from '@/lib/markdown';
+import { Markdown } from '@/components/shared/Markdown';
+import { stripMarkdown } from '@/lib/markdown';
 
 export function ProjectDetail({
   project,
@@ -30,16 +31,13 @@ export function ProjectDetail({
   related: Project[];
 }) {
   return (
-    <article className="pt-24">
+    <article className="pt-3">
       {/* Hero */}
       <section className="relative overflow-hidden py-12 sm:py-16">
-        <div className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute inset-0 grid-bg opacity-20" />
-          <div className="absolute -top-24 left-1/2 h-72 w-[620px] -translate-x-1/2 rounded-full bg-accent/10 blur-[120px]" />
-        </div>
-        <div className="mx-auto w-full max-w-7xl px-6 lg:px-8">
+
+        <div className="mx-auto w-full max-w-5xl px-5 sm:px-8">
           <Link
-            href="/projects"
+            href="/project"
             className="inline-flex items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-accent"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -54,7 +52,7 @@ export function ProjectDetail({
             >
               <div className="flex flex-wrap gap-2">
                 <Tag className="bg-default text-foreground">
-                  {project.category}
+                  <Markdown inline>{project.category}</Markdown>
                 </Tag>
                 {project.featured && (
                   <Tag className="bg-accent text-accent-foreground">
@@ -62,12 +60,9 @@ export function ProjectDetail({
                   </Tag>
                 )}
               </div>
-              <h1 className="mt-4 text-4xl font-bold leading-tight tracking-tight text-foreground sm:text-5xl">
-                {project.title}
+              <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-tight text-foreground sm:text-4xl">
+                <Markdown inline>{project.title}</Markdown>
               </h1>
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-muted sm:text-lg line-clamp-3">
-                {stripMarkdown(project.summary)}
-              </p>
 
               <dl className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
                 <div className="rounded-xl border border-border bg-surface p-4">
@@ -76,7 +71,7 @@ export function ProjectDetail({
                     Timeline
                   </dt>
                   <dd className="mt-1.5 text-sm font-medium text-foreground">
-                    {project.timeline}
+                    <Markdown inline>{project.timeline}</Markdown>
                   </dd>
                 </div>
                 <div className="rounded-xl border border-border bg-surface p-4">
@@ -105,7 +100,7 @@ export function ProjectDetail({
                     href={project.links.live}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground transition-all hover:bg-accent/90 hover:shadow-lg hover:shadow-accent/20"
+                    className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground transition-all hover:bg-accent/90 shadow-xs"
                   >
                     <ExternalLink className="h-4 w-4" aria-hidden="true" />
                     Live Demo
@@ -131,11 +126,10 @@ export function ProjectDetail({
               transition={{ duration: 0.6, delay: 0.1, ease: 'easeOut' }}
               className="relative"
             >
-              <div className="absolute -inset-3 -z-10 rounded-3xl bg-accent/10 blur-2xl" />
               <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-border bg-surface">
                 <Image
                   src={project.coverImage}
-                  alt={project.title}
+                  alt={stripMarkdown(project.title)}
                   fill
                   priority
                   sizes="(min-width: 1024px) 560px, 100vw"
@@ -150,7 +144,7 @@ export function ProjectDetail({
 
       {/* Overview */}
       <section className="py-16">
-        <div className="mx-auto w-full max-w-7xl px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-5xl px-5 sm:px-8">
           <Reveal>
             <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
               <div className="flex items-center gap-2">
@@ -161,18 +155,15 @@ export function ProjectDetail({
                   Overview
                 </h2>
               </div>
-              <div
-                className="mt-4 max-w-3xl text-base leading-relaxed text-muted prose prose-neutral dark:prose-invert [&_a]:text-accent [&_a]:underline"
-                dangerouslySetInnerHTML={{ __html: renderMarkdown(project.summary || '') }}
-              />
+              <Markdown className="mt-4 min-w-0 max-w-full leading-relaxed text-muted">{project.summary}</Markdown>
             </div>
           </Reveal>
         </div>
       </section>
 
       {/* Technologies */}
-      <section className="py-16">
-        <div className="mx-auto w-full max-w-7xl px-6 lg:px-8">
+      {project.techStack.length > 0 && (<section className="py-16">
+        <div className="mx-auto w-full max-w-5xl px-5 sm:px-8">
           <Reveal>
             <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               Technologies
@@ -185,18 +176,18 @@ export function ProjectDetail({
                   key={t}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:border-accent/40 hover:text-foreground"
                 >
-                  <TechIcon name={t} className="h-4 w-4 shrink-0 text-accent" />
-                  <span>{t}</span>
+                  <TechIcon name={stripMarkdown(t)} className="h-4 w-4 shrink-0 text-accent" />
+                  <Markdown inline>{t}</Markdown>
                 </span>
               ))}
             </div>
           </Reveal>
         </div>
-      </section>
+      </section>)}
 
       {/* Gallery */}
-      <section className="py-16">
-        <div className="mx-auto w-full max-w-7xl px-6 lg:px-8">
+      {project.gallery.length > 0 && (<section className="py-16">
+        <div className="mx-auto w-full max-w-5xl px-5 sm:px-8">
           <Reveal>
             <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               Gallery
@@ -208,7 +199,7 @@ export function ProjectDetail({
                 <div className="group relative aspect-[16/10] overflow-hidden rounded-xl border border-border bg-surface">
                   <Image
                     src={src}
-                    alt={`${project.title} screenshot ${i + 1}`}
+                    alt={`${stripMarkdown(project.title)} screenshot ${i + 1}`}
                     fill
                     sizes="(min-width: 1024px) 380px, 100vw"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -219,11 +210,11 @@ export function ProjectDetail({
             ))}
           </div>
         </div>
-      </section>
+      </section>)}
 
       {/* Challenges */}
-      <section className="py-16">
-        <div className="mx-auto w-full max-w-7xl px-6 lg:px-8">
+      {project.challenges.length > 0 && (<section className="py-16">
+        <div className="mx-auto w-full max-w-5xl px-5 sm:px-8">
           <Reveal>
             <div className="flex items-center gap-2">
               <span className="grid h-9 w-9 place-items-center rounded-lg bg-accent/15 text-accent ring-1 ring-accent/25">
@@ -241,19 +232,17 @@ export function ProjectDetail({
                   <span className="font-mono text-xs text-accent">
                     0{i + 1}
                   </span>
-                  <p className="mt-3 text-sm leading-relaxed text-muted">
-                    {c}
-                  </p>
+                  <Markdown className="mt-3 text-sm leading-relaxed text-muted">{c}</Markdown>
                 </div>
               </Reveal>
             ))}
           </div>
         </div>
-      </section>
+      </section>)}
 
       {/* Future Improvements */}
-      <section className="py-16">
-        <div className="mx-auto w-full max-w-7xl px-6 lg:px-8">
+      {project.futurePlans.length > 0 && (<section className="py-16">
+        <div className="mx-auto w-full max-w-5xl px-5 sm:px-8">
           <Reveal>
             <div className="flex items-center gap-2">
               <span className="grid h-9 w-9 place-items-center rounded-lg bg-accent/15 text-accent ring-1 ring-accent/25">
@@ -269,23 +258,21 @@ export function ProjectDetail({
               <Reveal key={f} delay={i * 0.05}>
                 <div className="h-full rounded-2xl border border-border bg-surface p-6">
                   <ArrowUpRight className="h-5 w-5 text-accent" aria-hidden="true" />
-                  <p className="mt-3 text-sm leading-relaxed text-muted">
-                    {f}
-                  </p>
+                  <Markdown className="mt-3 text-sm leading-relaxed text-muted">{f}</Markdown>
                 </div>
               </Reveal>
             ))}
           </div>
         </div>
-      </section>
+      </section>)}
 
       {/* Related */}
       {related.length > 0 && (
         <section className="py-16">
-          <div className="mx-auto w-full max-w-7xl px-6 lg:px-8">
+          <div className="mx-auto w-full max-w-5xl px-5 sm:px-8">
             <Reveal>
               <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                More Projects
+                More projects
               </h2>
             </Reveal>
             <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">

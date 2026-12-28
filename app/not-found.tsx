@@ -23,7 +23,7 @@ export default function NotFound() {
         </Link>
         <div>
           <Link
-            href="/projects"
+            href="/project"
             className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-accent"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />

@@ -1,23 +1,13 @@
 import './globals.css';
 import type { Metadata } from 'next';
-import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import { GeistSans } from 'geist/font/sans';
+import { GeistMono } from 'geist/font/mono';
 import { ThemeProvider } from 'next-themes';
 import { AppShell } from '@/components/layout/AppShell';
 import { profile } from '@/data/profile';
+import { getProfile } from '@/lib/get-profile';
 import { skills } from '@/data/projects';
 import { siteConfig } from '@/lib/constants';
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  variable: '--font-jakarta',
-  display: 'swap',
-});
-
-const jetbrains = JetBrains_Mono({
-  subsets: ['latin'],
-  variable: '--font-jetbrains',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -78,11 +68,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { name, resumeUrl } = await getProfile();
   return (
     // suppressHydrationWarning is required, not defensive: next-themes' blocking
     // script mutates this element's class before React hydrates, so the server
@@ -90,7 +81,7 @@ export default function RootLayout({
     // level only — the rest of the tree still warns normally.
     <html
       lang="en"
-      className={`${jakarta.variable} ${jetbrains.variable}`}
+      className={`${GeistSans.variable} ${GeistMono.variable}`}
       suppressHydrationWarning
     >
       <body className="font-sans antialiased">
@@ -129,7 +120,7 @@ export default function RootLayout({
               }),
             }}
           />
-          <AppShell>{children}</AppShell>
+          <AppShell name={name} resumeUrl={resumeUrl}>{children}</AppShell>
         </ThemeProvider>
       </body>
     </html>
