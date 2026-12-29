@@ -1,3 +1,4 @@
+import { observe } from '@/lib/observe';
 import { leadPatch } from '@/lib/validation';
 import { checkAdmin } from '@/lib/owner';
 import { NextResponse } from 'next/server';
@@ -6,7 +7,7 @@ import { Lead } from '@/models/Lead';
 
 
 
-export async function GET() {
+async function handleGET() {
   try {
     const session = await checkAdmin();
     if (!session) {
@@ -22,7 +23,7 @@ export async function GET() {
   }
 }
 
-export async function PATCH(req: Request) {
+async function handlePATCH(req: Request) {
   try {
     const session = await checkAdmin();
     if (!session) {
@@ -63,7 +64,7 @@ export async function PATCH(req: Request) {
   }
 }
 
-export async function DELETE(req: Request) {
+async function handleDELETE(req: Request) {
   try {
     const session = await checkAdmin();
     if (!session) {
@@ -86,3 +87,6 @@ export async function DELETE(req: Request) {
   }
 }
 
+export const GET = observe('/api/admin/leads', handleGET);
+export const PATCH = observe('/api/admin/leads', handlePATCH);
+export const DELETE = observe('/api/admin/leads', handleDELETE);

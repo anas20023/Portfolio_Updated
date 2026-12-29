@@ -1,4 +1,5 @@
 ﻿'use client';
+import {track} from '@/lib/analytics';
 
 import { useState, type ReactNode } from 'react';
 import { ArrowRight, Blocks, Gauge, Network, RotateCcw } from 'lucide-react';
@@ -177,7 +178,7 @@ function CacheEviction() {
         <Algorithm first="Least recently used" second="First in, first out" alternate={fifo} onChange={setFifo}/>
         <Slider label="Cache slots" min={2} max={5} value={size} onChange={setSize}/>
         <Slider label="Read number" max={requests.length} value={step} onChange={setStep}/>
-        <button className="control primary min-h-11 w-full" onClick={() => setStep(step === requests.length ? 1 : step+1)}>
+        <button className="control primary min-h-11 w-full" onClick={() => {track('lab_experiment_started'); setStep(step === requests.length ? 1 : step+1)}}>
           {step === requests.length ? 'Start over' : 'Next read'}<ArrowRight size={16} aria-hidden="true"/>
         </button>
       </>}>

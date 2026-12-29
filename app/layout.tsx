@@ -11,6 +11,7 @@ import { siteConfig } from '@/lib/constants';
 import Script from 'next/script';
 
 export const metadata: Metadata = {
+  verification: {google: process.env.GOOGLE_SITE_VERIFICATION || undefined},
   metadataBase: new URL(siteConfig.url),
   title: {
     default: `${profile.name} — ${profile.title}`,
@@ -30,9 +31,7 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: profile.name }],
   creator: profile.name,
-  alternates: {
-    canonical: '/',
-  },
+
   openGraph: {
     type: 'website',
     locale: 'en_US',
@@ -74,7 +73,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { name, resumeUrl } = await getProfile();
+  const { name, resumeUrl, availability, email, github, linkedin, location, title } = await getProfile();
   return (
 
     <html
@@ -82,7 +81,7 @@ export default async function RootLayout({
       className={`${GeistSans.variable} ${GeistMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="font-sans antialiased">
+      <body id="top" data-clarity-mask="true" className="font-sans antialiased">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -116,7 +115,7 @@ export default async function RootLayout({
               }),
             }}
           />
-          <AppShell name={name} resumeUrl={resumeUrl}>{children}</AppShell>
+          <AppShell info={{availability,email,github,linkedin,location,title}} name={name} resumeUrl={resumeUrl}>{children}</AppShell>
         </ThemeProvider>
       </body>
     </html>

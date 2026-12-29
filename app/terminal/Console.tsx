@@ -1,4 +1,5 @@
 ﻿'use client';
+import {track} from '@/lib/analytics';
 
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Terminal } from 'lucide-react';
@@ -28,6 +29,7 @@ export function Console({ data }: { data: Portfolio }) {
     const line = value.trim();
     if (!line) return;
     const action = parseCommand(line);
+    if(action) track('developer_tool_used','terminal');
     setHistory(previous => [line, ...previous].slice(0, 50));
     setPosition(0);
     setInput('');

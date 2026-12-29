@@ -4,7 +4,7 @@ import { redirect, usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useSession, signOut } from '@/lib/auth-client';
 import {
-  LayoutDashboard,
+  LayoutDashboard, ChartColumn, Activity, BookOpen, Store,
   Users,
   FolderGit2,
   UserCircle,
@@ -23,6 +23,10 @@ const navItems = [
   { name: 'Projects CMS', href: '/admin/projects', icon: FolderGit2 },
   { name: 'Profile & Bio', href: '/admin/profile', icon: UserCircle },
   { name: 'Content & Skills', href: '/admin/content', icon: Layers },
+  {name:'Blog',href:'/admin/blog',icon:BookOpen},
+  {name:'Analytics',href:'/admin/analytics',icon:ChartColumn},
+  {name:'Monitoring',href:'/admin/monitoring',icon:Activity},
+  {name:'Monetization',href:'/admin/monetization',icon:Store},
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -57,7 +61,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="flex flex-col lg:flex-row min-h-screen bg-surface-raised/40 text-foreground">
       {/* Sidebar */}
-      <aside className="w-full lg:w-64 lg:sticky lg:top-0 lg:h-screen border-r border-border bg-surface flex flex-col justify-between shrink-0">
+      <aside className="w-full lg:w-64 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto border-r border-border bg-surface flex flex-col justify-between shrink-0">
         <div>
           <div className="p-6 border-b border-border flex items-center justify-between">
             <Link href="/admin" className="font-bold text-lg tracking-tight flex items-center gap-2">

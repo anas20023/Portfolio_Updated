@@ -1,3 +1,4 @@
+import { observe } from '@/lib/observe';
 import { projectSchema, idSchema } from '@/lib/validation';
 import { checkAdmin } from '@/lib/owner';
 import { NextResponse } from 'next/server';
@@ -7,7 +8,7 @@ import { revalidatePath } from 'next/cache';
 
 
 
-export async function GET() {
+async function handleGET() {
   try {
     if (!await checkAdmin()) return new Response(null,{status:401});
     await connectDB();
@@ -19,7 +20,7 @@ export async function GET() {
   }
 }
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   try {
     const session = await checkAdmin();
     if (!session) {
@@ -49,7 +50,7 @@ export async function POST(req: Request) {
   }
 }
 
-export async function PUT(req: Request) {
+async function handlePUT(req: Request) {
   try {
     const session = await checkAdmin();
     if (!session) {
@@ -79,7 +80,7 @@ export async function PUT(req: Request) {
   }
 }
 
-export async function DELETE(req: Request) {
+async function handleDELETE(req: Request) {
   try {
     const session = await checkAdmin();
     if (!session) {
@@ -105,3 +106,7 @@ export async function DELETE(req: Request) {
   }
 }
 
+export const GET = observe('/api/admin/projects', handleGET);
+export const POST = observe('/api/admin/projects', handlePOST);
+export const PUT = observe('/api/admin/projects', handlePUT);
+export const DELETE = observe('/api/admin/projects', handleDELETE);

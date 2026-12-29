@@ -1,4 +1,5 @@
 'use client';
+import {track} from '@/lib/analytics';
 
 import { Markdown } from '@/components/shared/Markdown';
 import { useState } from 'react';
@@ -135,6 +136,7 @@ export function Contact({ email, github, linkedin, location }: ContactProps) {
         throw new Error(result.message || 'Failed to send message');
       }
       setSubmitted(true);
+    track('contact_submit');
       reset();
       setTimeout(() => setSubmitted(false), 5000);
     } catch (err) {

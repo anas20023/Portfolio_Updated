@@ -100,7 +100,7 @@ export function ProjectDetail({
               <div className="mt-6 flex flex-wrap gap-3">
                 {project.links.live && (
                   <a
-                    href={project.links.live}
+                    data-demo={project.slug} href={project.links.live}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground transition-all hover:bg-accent/90 shadow-xs"

@@ -7,4 +7,6 @@ export const tools = [
   {href:'/activity',label:'Developer activity',detail:'Explore public repositories, languages and coding activity.'},
   {href:'/status',label:'Project health',detail:'Check availability, response times and recent samples.'},
   {href:'/blog',label:'Technical writing',detail:'Browse engineering notes by topic or tag.'},
+  {href:'/tools',label:'Developer tools',detail:'Format, convert and inspect data in your browser.'},
+  {href:'/resources',label:'Resources',detail:'Browse tools and services for building software.'},
 ];

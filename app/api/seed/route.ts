@@ -1,3 +1,4 @@
+import {observe} from '@/lib/observe';
 import { checkAdmin } from '@/lib/owner';
 import { NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
@@ -8,11 +9,10 @@ import { projects, skills } from '@/data/projects';
 import { profile } from '@/data/profile';
 import { education, services, leadership, competitiveProgramming } from '@/data/extras';
 
-export async function POST() {
+async function handlePost() {
   try {
-    await connectDB();
-
     if (!await checkAdmin()) return new Response(null,{status:401});
+    await connectDB();
     // 1. Seed Projects
     const projectCount = await ProjectModel.countDocuments();
     if (projectCount === 0) {
@@ -49,3 +49,5 @@ export async function POST() {
 }
 
 
+
+export const POST=observe('/api/seed',handlePost);

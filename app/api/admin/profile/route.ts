@@ -1,3 +1,4 @@
+import { observe } from '@/lib/observe';
 import { profileSchema } from '@/lib/validation';
 import { checkAdmin } from '@/lib/owner';
 import { NextResponse } from 'next/server';
@@ -8,7 +9,7 @@ import { revalidatePath } from 'next/cache';
 
 
 
-export async function GET() {
+async function handleGET() {
   try {
     if (!await checkAdmin()) return new Response(null,{status:401});
     await connectDB();
@@ -23,7 +24,7 @@ export async function GET() {
   }
 }
 
-export async function PUT(req: Request) {
+async function handlePUT(req: Request) {
   try {
     const session = await checkAdmin();
     if (!session) {
@@ -51,3 +52,5 @@ export async function PUT(req: Request) {
   }
 }
 
+export const GET = observe('/api/admin/profile', handleGET);
+export const PUT = observe('/api/admin/profile', handlePUT);
