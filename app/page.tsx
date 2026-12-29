@@ -1,3 +1,4 @@
+export const metadata = {alternates:{canonical:'/'}};
 import { Hero } from '@/components/hero/Hero';
 import { ProjectBrowser } from '@/components/projects/ProjectBrowser';
 import { getFeaturedProjects } from '@/lib/get-projects';

@@ -1,7 +1,7 @@
 export const siteConfig = {
   name: 'Anas Ibn Belal',
   shortName: 'Anas',
-  url: 'https://anasibnbelal.dev',
+  url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://anasibnbelal.dev').replace(/\/$/, ''),
   description:
     'Software Engineer & Algorithmic Problem Solver building scalable web applications and solving complex algorithmic challenges.',
   navItems: [

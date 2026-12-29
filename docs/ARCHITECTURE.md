@@ -1,0 +1,7 @@
+# Architecture
+
+App Router server components read typed data via React cache, Mongoose and local fallback files. Client islands own interactive controls. Search loads a public label index on demand. Project summaries are author content. data/flows.ts limits system walkthroughs to documented interactions. The terminal only dispatches allowlisted functions. Lab inputs stay in memory.
+
+The assistant selectively retrieves public evidence and streams records. Optional Gemini chooses source IDs, with deterministic local fallback. Recruiter comparison uses literal evidence and no compatibility score. Configure both GEMINI_API_KEY and a supported GEMINI_MODEL to enable model selection. Prompts can leave the host when enabled. Do not submit confidential job descriptions.
+
+Status uses up to eight administrator-supplied HTTPS DNS names in PROJECT_HEALTH_ENDPOINTS, a JSON array of objects with name and url. No custom ports, credentials, queries, redirects or private addresses. Probes pin a validated public IPv4 address and use the original TLS hostname. Samples measure headers only, keeping up to 24 observations per URL per warm process at a one-minute cache interval. Cold starts reset history. No continuous uptime SLA. Optional x-deployment-status response header supplies deployment state. Activity uses GITHUB_USERNAME, optional GITHUB_TOKEN, CODEFORCES_HANDLE and WAKATIME_API_KEY. Missing data stays unavailable. Configure edge budgets on multi-instance deployments.

@@ -1,3 +1,4 @@
+import { observe } from '@/lib/observe';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { connectDB } from '@/lib/db';
@@ -10,7 +11,7 @@ import { allowRequest, makeBudget } from '@/lib/rate-limit';
 
 const emailBudget = makeBudget();
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   try {
     if (!allowRequest(req, 'contact', 10)) return Response.json({message:'Try again later.'},{status:429});
     if (Number(req.headers.get('content-length')) > 32000) return new Response(null,{status:413});
@@ -107,3 +108,5 @@ export async function POST(req: Request) {
     );
   }
 }
+
+export const POST = observe('/api/contact', handlePOST);

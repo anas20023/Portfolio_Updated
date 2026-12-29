@@ -1,26 +1,3 @@
-import crypto from 'crypto';
-
-export function getUploadAuthParams() {
-  const privateKey = process.env.IMAGEKIT_PRIVATE_KEY || '';
-  const publicKey =
-    process.env.IMAGEKIT_PUBLIC_KEY ||
-    process.env.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY ||
-    '';
-
-  if (!privateKey || !publicKey) {
-    throw new Error('IMAGEKIT_PRIVATE_KEY and IMAGEKIT_PUBLIC_KEY must be configured.');
-  }
-
-  const token = crypto.randomUUID();
-  const expire = Math.floor(Date.now() / 1000) + 60 * 30; // 30 minutes
-  const signature = crypto
-    .createHmac('sha1', privateKey)
-    .update(token + String(expire))
-    .digest('hex');
-
-  return { token, expire, signature, publicKey };
-}
-
 export async function uploadToImageKit(
   file: File | Blob | string,
   fileName: string,

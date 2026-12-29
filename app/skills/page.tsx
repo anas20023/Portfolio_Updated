@@ -2,7 +2,7 @@ import Link from 'next/link';
 import {getSiteContent} from '@/lib/get-content';
 import {getAllProjects} from '@/lib/get-projects';
 import {stripMarkdown} from '@/lib/markdown';
-import {published} from '@/data/articles';
+import {getPublished} from '@/lib/blog';
 import {studies} from '@/data/flows';
 import {TechIcon} from '@/components/shared/Icon';
 
@@ -16,7 +16,8 @@ export default async function Skills({searchParams}:{searchParams:Promise<{skill
   const active=all.find(s=>s===params.skill)??all[0];
   const matches=projects.filter(p=>p.techStack.some(t=>key(t)===key(active)));
   const jobs=education.filter(e=>[e.degree,...e.highlights].some(line=>line.toLowerCase().split(/[^a-z0-9+.]+/).includes(active?.toLowerCase())));
-  const writing=published.filter(a=>a.tags.some(t=>key(t)===key(active)));
+  const published=await getPublished();
+  const writing=active?published.filter(a=>a.tags.some(t=>key(t)===key(active))):[];
   return <div className="wrap page"><h1>Skill explorer</h1>
     <p className="mt-4 text-muted">Choose a technology to trace its use in the portfolio.</p>
     <div className="mt-8 grid gap-8 md:grid-cols-[2fr_3fr]">

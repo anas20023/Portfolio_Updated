@@ -1,9 +1,9 @@
 import { headers } from 'next/headers';
 import { auth, authConfigured, authDb } from './auth';
 
-export async function checkAdmin() {
+export async function checkAdmin(requestHeaders?: Headers) {
   if (!authConfigured) return null;
-  const h = await headers();
+  const h = requestHeaders ?? await headers();
   const origin = h.get('origin');
   if (origin && origin !== new URL(process.env.BETTER_AUTH_URL || 'http://localhost:3000').origin) return null;
   const session = await auth.api.getSession({ headers: h });

@@ -23,7 +23,7 @@ export function ProjectCard({ project, list = false, eager = false }: { project:
           </h3>
           <div className="relative flex">
             {links.github && <a className="work-action" aria-label={stripMarkdown(title) + ' repository'} href={links.github} target="_blank" rel="noopener noreferrer"><GithubIcon className="size-4" /></a>}
-            {links.live && <a className="work-action" aria-label={stripMarkdown(title) + ' live site'} href={links.live} target="_blank" rel="noopener noreferrer"><ExternalLink size={16}/></a>}
+            {links.live && <a className="work-action" aria-label={stripMarkdown(title) + ' live site'} data-demo={slug} href={links.live} target="_blank" rel="noopener noreferrer"><ExternalLink size={16}/></a>}
           </div>
         </div>
         {list ? <p className="text-sm text-muted"><Markdown inline>{category}</Markdown></p> : (

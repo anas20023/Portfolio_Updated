@@ -1,3 +1,4 @@
+import { observe } from '@/lib/observe';
 import { checkAdmin } from '@/lib/owner';
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
@@ -19,7 +20,7 @@ const schemas = {
   competitiveProgramming: z.object({ platform: required, solved: required, achievements: lines }),
 } satisfies Record<keyof SiteContentData, z.ZodTypeAny>;
 
-export async function GET() {
+async function handleGET() {
   try {
     if (!await checkAdmin()) return new Response(null,{status:401});
     return NextResponse.json({ success: true, content: await readSiteContent() });
@@ -29,7 +30,7 @@ export async function GET() {
   }
 }
 
-export async function PUT(req: Request) {
+async function handlePUT(req: Request) {
   try {
     const session = await checkAdmin();
     if (!session) {
@@ -65,3 +66,6 @@ export async function PUT(req: Request) {
     return NextResponse.json({ error: 'Could not save this section. Please retry.' }, { status: 500 });
   }
 }
+
+export const GET = observe('/api/admin/content', handleGET);
+export const PUT = observe('/api/admin/content', handlePUT);

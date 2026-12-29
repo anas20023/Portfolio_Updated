@@ -1,9 +1,9 @@
 import Link from 'next/link';
-import { MessagesSquare, BriefcaseBusiness, FlaskConical, SquareTerminal, Workflow, ChartNoAxesCombined, Activity, BookOpen, ArrowUpRight } from 'lucide-react';
+import { MessagesSquare, BriefcaseBusiness, FlaskConical, SquareTerminal, Workflow, ChartNoAxesCombined, Activity, BookOpen, Wrench, Library, ArrowUpRight } from 'lucide-react';
 import { tools } from '@/lib/tools';
 
 export const metadata = {title:'Explore'};
-const icons = [MessagesSquare, BriefcaseBusiness, FlaskConical, SquareTerminal, Workflow, ChartNoAxesCombined, Activity, BookOpen];
+const icons = [MessagesSquare, BriefcaseBusiness, FlaskConical, SquareTerminal, Workflow, ChartNoAxesCombined, Activity, BookOpen, Wrench, Library];
 
 export default function Explore(){
   return <div className="wrap page">

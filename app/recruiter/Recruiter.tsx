@@ -1,4 +1,5 @@
 'use client';
+import {track} from '@/lib/analytics';
 
 import { useState } from 'react';
 import Link from 'next/link';
@@ -27,6 +28,7 @@ export function Recruiter({ facts, name, enhanced }: { facts: Evidence[]; name: 
     }
     setNote(ai ? terms.length ? 'Includes requirements extracted by Gemini.' : 'Gemini unavailable or no terms found. Showing local matches.' : 'Compared in your browser.');
     setReport(compareRole(facts, job, terms));
+    track('recruiter_mode_used');
     setBusy(false);
   }
 

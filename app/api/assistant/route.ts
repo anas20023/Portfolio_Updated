@@ -1,3 +1,4 @@
+import { observe } from '@/lib/observe';
 import { z } from 'zod';
 import { allowRequest } from '@/lib/rate-limit';
 import { portfolioEvidence } from '@/lib/assistant-evidence';
@@ -54,7 +55,7 @@ async function* answer(question: string, previous: string | undefined, signal: A
   for (const fact of ranked.slice(0, 3)) yield { fact, mode: 'Local portfolio search' };
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   if (!allowRequest(request, 'assistant', 10)) {
     return Response.json({ error: 'Too many requests. Try again in a minute.' }, { status: 429, headers: { 'Retry-After': '60' } });
   }
@@ -91,3 +92,5 @@ export async function POST(request: Request) {
     headers: { 'Content-Type': 'application/x-ndjson', 'Cache-Control': 'no-store, no-transform', 'X-Accel-Buffering': 'no' },
   });
 }
+
+export const POST = observe('/api/assistant', handlePOST);

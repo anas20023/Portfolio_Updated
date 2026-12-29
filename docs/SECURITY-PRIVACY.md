@@ -1,0 +1,11 @@
+# Security and privacy
+
+Private pages pass through proxy.ts. Owner APIs repeat the Better Auth session, role, ban and owner checks in lib/owner.ts. Configure ADMIN_EMAIL explicitly. For legacy installations without that setting, only the sole existing admin can pass. A missing strong auth secret closes access. Private pages use no-store and noindex. Mutations require a matching origin. The cron job uses a separate long bearer secret. Rotate secrets at the host and invalidate active sessions when appropriate.
+
+Uploads require an owner session. The server checks declared size, file size, MIME and common image header signatures before forwarding to ImageKit with a generated filename. The old direct signing endpoint returns 410. These checks do not constitute a malware scanner. Markdown keeps raw HTML disabled. Affiliate validation parses HTTPS destinations without fetching them. Health probes are restricted to configured targets. Rate limits are in-process. Configure the trusted client header only behind a proxy that replaces it and use host limits for multi-instance traffic.
+
+Optional browser tracking and advertising start disabled. Preferences are local to each browser. The footer opens settings, and saving reloads the page. Withdrawal clears first-party analytics IDs and stops future collection in that tab. Existing records expire separately. MongoDB metric timestamps carry a 90-day TTL. Verify the index in production. Review provider retention and erase contact leads and email copies when follow-up is complete. Owners must handle deletion requests and review provider agreements.
+
+Enable strict Clarity masking before setting its ID. Only About and Experience are eligible. Admin pages omit the public shell. Keep GA enhanced measurement and duplicate host tags disabled. Keep ad flags false until site approval and any required external consent setup are complete. Test provider behavior before rollout.
+
+Security headers restrict framing, object embedding and base URLs and suppress MIME sniffing. These are a baseline. Test any stricter script policy against Next.js hydration, provider domains and the chosen caching strategy. Do not cache private API responses at a CDN or expose service credentials to client bundles.
